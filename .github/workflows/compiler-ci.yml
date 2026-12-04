@@ -24,6 +24,18 @@ jobs:
         shell: ${{ matrix.shell }}
 
     steps:
+      - name: Initialize workspace with SHA-256 object format
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        shell: bash
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$REPOSITORY_URL"
+          git -C "$GITHUB_WORKSPACE" \
+            -c user.name='GitHub Actions' \
+            -c user.email='github-actions[bot]@users.noreply.github.com' \
+            commit --allow-empty -m 'Initialize SHA-256 checkout'
+
       - name: Check out repository
         uses: actions/checkout@v5
         with:
