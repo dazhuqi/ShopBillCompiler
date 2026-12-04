@@ -15,9 +15,7 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            shell: bash
           - os: windows-latest
-            shell: msys2 {0}
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -39,7 +37,7 @@ jobs:
           sudo apt-get install --no-install-recommends -y flex bison gcc g++ make
 
       - name: Report tool versions
-        shell: ${{ matrix.shell }}
+        shell: bash
         run: |
           flex --version
           bison --version | head -n 1
@@ -47,7 +45,7 @@ jobs:
           make --version | head -n 1
 
       - name: Build and run available tests
-        shell: ${{ matrix.shell }}
+        shell: bash
         run: |
           set -euo pipefail
 
