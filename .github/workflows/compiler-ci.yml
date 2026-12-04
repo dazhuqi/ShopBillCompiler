@@ -1,0 +1,168 @@
+name: Compiler CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            shell: bash
+          - os: windows-latest
+            shell: msys2 {0}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+
+    steps:
+      - name: Initialize workspace with SHA-256 object format
+        env:
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        shell: bash
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" remote add origin "$REPOSITORY_URL"
+          git -C "$GITHUB_WORKSPACE" \
+            -c user.name='GitHub Actions' \
+            -c user.email='github-actions[bot]@users.noreply.github.com' \
+            commit --allow-empty -m 'Initialize SHA-256 checkout'
+
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up MSYS2 toolchain
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: flex bison make mingw-w64-ucrt-x86_64-gcc
+
+      - name: Install Ubuntu toolchain
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y flex bison gcc g++ make
+
+      - name: Report tool versions
+        run: |
+          flex --version
+          bison --version | head -n 1
+          gcc --version | head -n 1
+          make --version | head -n 1
+
+      - name: Build and run available tests
+        run: |
+          set -euo pipefail
+
+          mapfile -t lex_files < <(
+            find . -type f \( -iname '*.l' -o -iname '*.lex' \) \
+              -not -path './.git/*' -not -path './build/*' | sort
+          )
+          mapfile -t yacc_files < <(
+            find . -type f \( -iname '*.y' -o -iname '*.yacc' \) \
+              -not -path './.git/*' -not -path './build/*' | sort
+          )
+
+          if [[ ${#lex_files[@]} -eq 0 && ${#yacc_files[@]} -eq 0 ]] \
+            && ! find . -type f \( -iname '*.c' -o -iname '*.cc' -o -iname '*.cpp' -o -iname '*.cxx' \) \
+              -not -path './.git/*' -not -path './build/*' -print -quit | grep -q .; then
+            echo '::notice::No compiler source files are present yet; toolchain checks passed and the build was skipped.'
+            exit 0
+          fi
+
+          mapfile -t test_inputs < <(
+            find tests/cases -maxdepth 1 -type f -iname '*.in' 2>/dev/null | sort || true
+          )
+          if [[ ${#test_inputs[@]} -lt 15 ]]; then
+            echo "::error::Expected at least 15 test inputs under tests/cases/*.in; found ${#test_inputs[@]}."
+            exit 1
+          fi
+          for input in "${test_inputs[@]}"; do
+            expected="${input%.in}.expected"
+            if [[ ! -f "$expected" ]]; then
+              echo "::error::Missing expected output file: $expected"
+              exit 1
+            fi
+          done
+
+          required_categories=(
+            valid lexical-error syntax-error semantic-error
+            nested-conditional loop complex-arithmetic missing-delimiter
+          )
+          for category in "${required_categories[@]}"; do
+            count=$(find tests/cases -maxdepth 1 -type f -name "${category}-*.in" | wc -l)
+            if [[ $count -lt 1 ]]; then
+              echo "::error::Add at least one tests/cases/${category}-*.in case."
+              exit 1
+            fi
+          done
+
+          if [[ -f Makefile || -f makefile || -f GNUmakefile ]]; then
+            build_file=Makefile
+            [[ -f "$build_file" ]] || build_file=makefile
+            [[ -f "$build_file" ]] || build_file=GNUmakefile
+            make
+            if grep -qE '^[[:space:]]*test[[:space:]]*:' "$build_file"; then
+              make test
+            elif [[ -f tests/run.sh ]]; then
+              bash tests/run.sh
+            else
+              echo '::error::Add a make test target or tests/run.sh to execute the test cases.'
+              exit 1
+            fi
+            exit 0
+          fi
+
+          if [[ ${#lex_files[@]} -ne 1 || ${#yacc_files[@]} -ne 1 ]]; then
+            echo '::error::Without a Makefile, CI expects exactly one .l/.lex file and one .y/.yacc file.'
+            exit 1
+          fi
+
+          if find . -type f \( -iname '*.cc' -o -iname '*.cpp' -o -iname '*.cxx' \) \
+            -not -path './.git/*' -not -path './build/*' -print -quit | grep -q .; then
+            echo '::error::C++ support sources need a Makefile that defines the project build.'
+            exit 1
+          fi
+
+          mkdir -p build
+          bison -Wall -d -o build/y.tab.c "${yacc_files[0]}"
+          flex --noyywrap -o build/lex.yy.c "${lex_files[0]}"
+
+          mapfile -t c_sources < <(
+            find . -type f -iname '*.c' \
+              -not -path './.git/*' -not -path './build/*' \
+              ! -name 'lex.yy.c' ! -name 'y.tab.c' ! -name 'parser.tab.c' | sort
+          )
+          mapfile -t include_dirs < <(
+            find . -type d -not -path './.git*' -not -path './build*' | sort
+          )
+          include_args=(-I . -I build)
+          for dir in "${include_dirs[@]}"; do
+            include_args+=("-I" "$dir")
+          done
+
+          compiler=build/shop-bill-compiler
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            compiler+=.exe
+          fi
+          gcc -Wall -Wextra "${include_args[@]}" \
+            -o "$compiler" \
+            build/y.tab.c build/lex.yy.c "${c_sources[@]}" -lm
+
+          if [[ ! -f tests/run.sh ]]; then
+            echo '::error::Add tests/run.sh to execute the test cases against the compiled compiler.'
+            exit 1
+          fi
+          bash tests/run.sh "$compiler"
