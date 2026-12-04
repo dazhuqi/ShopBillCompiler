@@ -15,12 +15,19 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
+            shell: bash
           - os: windows-latest
+            shell: msys2 {0}
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
 
       - name: Set up MSYS2 toolchain
         if: runner.os == 'Windows'
@@ -37,7 +44,6 @@ jobs:
           sudo apt-get install --no-install-recommends -y flex bison gcc g++ make
 
       - name: Report tool versions
-        shell: bash
         run: |
           flex --version
           bison --version | head -n 1
@@ -45,7 +51,6 @@ jobs:
           make --version | head -n 1
 
       - name: Build and run available tests
-        shell: bash
         run: |
           set -euo pipefail
 
