@@ -21,6 +21,7 @@ var_decl      → K_VAR ID COLON type SEMI
 type          → K_INT | K_FLOAT | K_STRING
 
 item_decl     → K_ITEM ID K_PRICE expr K_QTY expr SEMI
+              | K_ITEM ID K_PRICE expr K_QTY expr K_DISCOUNT expr PERCENT SEMI  /* per-item discount */
 assign_stmt   → K_SET ID ASSIGN expr SEMI
 add_stmt      → K_ADD ID K_QTY expr SEMI
 

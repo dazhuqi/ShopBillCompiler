@@ -1,6 +1,6 @@
-# 6. Test plan (18 cases)
+# 6. Test plan (20 cases)
 
-There are 18 cases. Together they cover every category the brief requires, and every category the CI checks for.
+There are 20 cases. Together they cover every category the brief requires, and every category the CI checks for.
 
 ## File naming and format
 
@@ -37,8 +37,10 @@ For the syntax cases, Bison's exact wording after `Line N:` (the list of expecte
 | TC16 | `semantic-error-04-item-rules` | item rules | S10, S6, S8, S6 |
 | TC17 | `semantic-error-05-value-checks` | constant price, percentage, REPEAT count, condition | S14, S12, S15, S9 |
 | TC18 | `semantic-error-06-division` | constant division by zero (and the variable case it misses) | S13 |
+| TC19 | `valid-03-item-discount` | per-item discount, flat discount | none |
+| TC20 | `semantic-error-07-discounts` | per-item and flat discount checks | S12, S11, S14, S14 |
 
-The five cases with no errors end with `Result: COMPILATION SUCCESSFUL`. Every other case ends with `Result: COMPILATION FAILED`.
+The six cases with no errors end with `Result: COMPILATION SUCCESSFUL`. Every other case ends with `Result: COMPILATION FAILED`.
 
 ## Valid programs
 
@@ -116,6 +118,18 @@ BEGIN
     ITEM shoes PRICE 159.90 QTY 1;   // one pair
     DISCOUNT 20;                     // RM20 off
     TAX 8%;
+END
+```
+
+### TC19 — `valid-03-item-discount.sb`
+
+```
+BILL "Item Discount"
+BEGIN
+    ITEM shirt PRICE 39.90 QTY 2 DISCOUNT 20%;
+    ITEM socks PRICE 5.00 QTY 3;
+    DISCOUNT 10;
+    PRINT "Shirts: ", shirt.qty;
 END
 ```
 
@@ -343,6 +357,29 @@ END
 ```
 
 Expected: `[SEMANTIC ERROR] Line 5: Division by zero`. Line 6 is **not** flagged, because `people` is only known at runtime. The report states this as a known limitation.
+
+### TC20 — `semantic-error-07-discounts.sb`
+
+```
+BILL "Discount Checks"
+BEGIN
+    ITEM bag PRICE 89.00 QTY 1 DISCOUNT 150%;
+    ITEM hat PRICE 25.00 QTY 2 DISCOUNT "half"%;
+    DISCOUNT -5;
+    DISCOUNT 0;
+END
+```
+
+Expected:
+
+```
+[SEMANTIC ERROR] Line 3: Percentage must be between 0 and 100, found 150
+[SEMANTIC ERROR] Line 4: DISCOUNT must be numeric, found STRING
+[SEMANTIC ERROR] Line 5: DISCOUNT must be positive, found -5
+[SEMANTIC ERROR] Line 6: DISCOUNT must be positive, found 0
+```
+
+The per-item discount is checked like a `DISCOUNT ... %` statement. A flat `DISCOUNT` must be positive, so 0 is rejected too.
 
 ## In the report
 

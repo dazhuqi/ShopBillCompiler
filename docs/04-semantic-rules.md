@@ -61,7 +61,7 @@ Every member uses these exact strings so that the expected test outputs match. N
 | S11 | a `PRICE`, `DISCOUNT` or `TAX` value that is not numeric | `PRICE must be numeric, found STRING` |
 | S12 | a constant percentage outside 0–100 | `Percentage must be between 0 and 100, found 120` |
 | S13 | division by a constant zero | `Division by zero` |
-| S14 | a constant price or quantity that is ≤ 0 | `PRICE must be positive, found -89` |
+| S14 | a constant price, quantity or flat `DISCOUNT` amount that is ≤ 0 | `PRICE must be positive, found -89` |
 | S15 | a `REPEAT` count that is not INT | `REPEAT count must be INT, found FLOAT` |
 
 For S11 and S14, the first word is the clause being checked: `PRICE`, `QTY`, `DISCOUNT` or `TAX`.

@@ -9,8 +9,7 @@ These files are the **contract** every member codes against. They are the single
 | [03-grammar.md](03-grammar.md) | CFG, precedence and associativity, syntax error recovery | Member 2 |
 | [04-semantic-rules.md](04-semantic-rules.md) | Symbol table, type rules, cascade rule, semantic errors S1–S15 | Member 4 |
 | [05-interfaces.md](05-interfaces.md) | File layout, shared headers, function signatures, output format, build | Member 5 |
-| [06-test-plan.md](06-test-plan.md) | The 18 test cases with expected results | Member 6 |
-| [07-open-decisions.md](07-open-decisions.md) | Decisions still to settle before the freeze | Everyone |
+| [06-test-plan.md](06-test-plan.md) | The 20 test cases with expected results | Member 6 |
 
 ## Changing the contract
 

@@ -53,10 +53,10 @@ Comments start with `//` and run to the end of the line. Whitespace is ignored.
 | Construct | Syntax | Meaning |
 | --- | --- | --- |
 | Variable declaration | `VAR name : TYPE ;` or `VAR name : TYPE = expr ;` | Declares a variable, optionally initialised |
-| Item declaration | `ITEM name PRICE expr QTY expr ;` | Declares a purchased item with a unit price and a quantity |
+| Item declaration | `ITEM name PRICE expr QTY expr ;` or `ITEM name PRICE expr QTY expr DISCOUNT expr % ;` | Declares a purchased item with a unit price and a quantity, optionally with a percentage discount on that item only |
 | Assignment | `SET name = expr ;` | Assigns to a declared variable (not to an item) |
 | Add quantity | `ADD item QTY expr ;` | Adds to an existing item's quantity |
-| Discount | `DISCOUNT expr % ;` or `DISCOUNT expr ;` | Percentage discount, or a flat amount off |
+| Discount | `DISCOUNT expr % ;` or `DISCOUNT expr ;` | Percentage discount on the bill, or a flat amount off (must be positive) |
 | Tax | `TAX expr % ;` | Percentage tax on the bill |
 | Print | `PRINT expr, expr, ... ;` | Prints a list of values (checked, not run) |
 | If / else | `IF ( cond ) { ... }` with optional `ELSE { ... }` | Conditional; braces are mandatory, nesting is allowed |
@@ -75,7 +75,7 @@ Comments start with `//` and run to the end of the line. Whitespace is ignored.
 
 ## Expressions
 
-- **Arithmetic:** `+ - * / ^` and unary `-`
+- **Arithmetic:** `+ - * / ^` and unary `-`. `INT / INT` truncates and stays INT, so `7 / 2` is `3`.
 - **Relational:** `== != < > <= >=`
 - **Logical:** `AND OR NOT`
 - **Operands:** parentheses, literals, variables, item fields (`rice.price`, `rice.qty`), and the built-in read-only value `SUBTOTAL` (FLOAT, the sum of price × qty)
@@ -86,4 +86,4 @@ Comments start with `//` and run to the end of the line. Whitespace is ignored.
 - Identifiers are a letter or `_` followed by letters, digits or `_`, at most 31 characters. Variables and items share one namespace.
 - There is a single global scope. A declaration inside a block is still global.
 - Currency is implicit (RM). There are no units, dates, arrays, functions, or `ELSE IF` keyword (nest an `IF` inside `ELSE` instead).
-- Because nothing is executed, value checks (division by zero, negative prices, percentages out of range) apply only to **constant** expressions.
+- Because nothing is executed, value checks (division by zero, prices, quantities and flat discounts that are not positive, percentages out of range) apply only to **constant** expressions.

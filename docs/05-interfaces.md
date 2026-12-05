@@ -140,12 +140,14 @@ void sem_declare_var(const char *name, DataType t, ExprAttr *init, int line); /*
 void sem_declare_item(const char *name, ExprAttr price, ExprAttr qty, int line); /* S2, S10, S11, S14 */
 void sem_assign(const char *name, ExprAttr v, int line);         /* S1, S3, S8 */
 void sem_add(const char *item, ExprAttr qty, int line);          /* S1, S6, S10 */
-void sem_amount(const char *stmt, ExprAttr v, int is_percent, int line); /* DISCOUNT/TAX: S11, S12 */
+void sem_amount(const char *stmt, ExprAttr v, int is_percent, int line); /* DISCOUNT/TAX: S11, S12; flat DISCOUNT: S14 */
 void sem_condition(ExprAttr c, int line);                        /* S9 */
 void sem_repeat_count(ExprAttr c, int line);                     /* S15 */
 ```
 
 Example action: `expr: expr MUL expr { $$ = sem_arith('*', $1, $3, yylineno); }`
+
+The per-item discount form of `item_decl` calls `sem_declare_item(...)` first, then `sem_amount("DISCOUNT", $8, 1, yylineno)` for the discount, so `sem_declare_item` keeps its signature.
 
 ## Stubs
 
