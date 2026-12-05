@@ -139,7 +139,7 @@ ExprAttr sem_not(ExprAttr a, int line);                           /* S5 */
 void sem_declare_var(const char *name, DataType t, ExprAttr *init, int line); /* S2, S3; init NULL if none */
 void sem_declare_item(const char *name, ExprAttr price, ExprAttr qty, int line); /* S2, S10, S11, S14 */
 void sem_assign(const char *name, ExprAttr v, int line);         /* S1, S3, S8 */
-void sem_add(const char *item, ExprAttr qty, int line);          /* S1, S6, S10 */
+void sem_add(const char *item, ExprAttr qty, int line);          /* S1, S6, S10, S14 */
 void sem_amount(const char *stmt, ExprAttr v, int is_percent, int line); /* DISCOUNT/TAX: S11, S12; flat DISCOUNT: S14 */
 void sem_condition(ExprAttr c, int line);                        /* S9 */
 void sem_repeat_count(ExprAttr c, int line);                     /* S15 */

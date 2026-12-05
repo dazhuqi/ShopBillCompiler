@@ -42,6 +42,10 @@ An expression that already contains an error gets type `T_ERROR`. Any check that
 
 A declaration that has a type error is **still inserted** into the symbol table, so later uses of that name do not also raise S1.
 
+An undeclared name gives S1 only. The reference becomes `T_ERROR`, so `ADD banana QTY 1;` with no `banana` reports S1 and not S6 as well.
+
+On a duplicate declaration (S2), the **first** entry stays in the table and the second is not inserted. Later uses of the name refer to the first declaration, which is the one the S2 message points to.
+
 ## Semantic error catalogue (exact messages)
 
 Every member uses these exact strings so that the expected test outputs match. Numbers inside messages are printed with `%g`.
@@ -51,7 +55,7 @@ Every member uses these exact strings so that the expected test outputs match. N
 | S1 | use of a name that was never declared | `Undeclared identifier 'banana'` |
 | S2 | the same name declared twice (variables and items included) | `Duplicate declaration of 'apple' (first declared at line 3)` |
 | S3 | assigning or initialising with an incompatible type | `Type mismatch: cannot assign FLOAT to INT variable 'count'` |
-| S4 | arithmetic or relational operator on invalid operand types | `Invalid operands to '*': STRING and INT` |
+| S4 | arithmetic or relational operator, or unary `-`, on invalid operand types | `Invalid operands to '*': STRING and INT` |
 | S5 | logical operator on a non-BOOL | `Invalid operand to 'AND': INT (expected BOOL)` |
 | S6 | `ADD` or a field access on a non-item | `'budget' is not an item` |
 | S7 | an item name used directly as a value | `Item 'cola' used as a value; use cola.price or cola.qty` |
@@ -59,12 +63,14 @@ Every member uses these exact strings so that the expected test outputs match. N
 | S9 | an `IF` / `WHILE` condition that is not BOOL | `Condition must be BOOL, found FLOAT` |
 | S10 | an item `QTY` or `ADD ... QTY` that is not INT | `Quantity must be INT, found FLOAT` |
 | S11 | a `PRICE`, `DISCOUNT` or `TAX` value that is not numeric | `PRICE must be numeric, found STRING` |
-| S12 | a constant percentage outside 0–100 | `Percentage must be between 0 and 100, found 120` |
+| S12 | a constant `%` value (`DISCOUNT ... %`, `TAX ... %`, or a per-item discount) outside 0–100; 0 and 100 are allowed | `Percentage must be between 0 and 100, found 120` |
 | S13 | division by a constant zero | `Division by zero` |
-| S14 | a constant price, quantity or flat `DISCOUNT` amount that is ≤ 0 | `PRICE must be positive, found -89` |
+| S14 | a constant price, quantity (in `ITEM` or `ADD`) or flat `DISCOUNT` amount that is ≤ 0 | `PRICE must be positive, found -89` |
 | S15 | a `REPEAT` count that is not INT | `REPEAT count must be INT, found FLOAT` |
 
-For S11 and S14, the first word is the clause being checked: `PRICE`, `QTY`, `DISCOUNT` or `TAX`.
+The first word of S11 and S14 is the clause being checked. For S11 it is `PRICE`, `DISCOUNT` or `TAX`; a non-INT `QTY` is S10. For S14 it is `PRICE`, `QTY` or `DISCOUNT`.
+
+For unary minus, S4 has one operand and uses this form: `Invalid operand to '-': STRING (expected INT or FLOAT)`.
 
 ## Known limitations
 

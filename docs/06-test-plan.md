@@ -35,7 +35,7 @@ For the syntax cases, Bison's exact wording after `Line N:` (the list of expecte
 | TC14 | `semantic-error-02-type-mismatch` | invalid assignments | S3 × 3 |
 | TC15 | `semantic-error-03-bad-operations` | incompatible operations, item used as a value | S4, S7, S4 |
 | TC16 | `semantic-error-04-item-rules` | item rules | S10, S6, S8, S6 |
-| TC17 | `semantic-error-05-value-checks` | constant price, percentage, REPEAT count, condition | S14, S12, S15, S9 |
+| TC17 | `semantic-error-05-value-checks` | constant price, percentage, REPEAT count, condition, ADD quantity | S14, S12, S15, S9, S14 |
 | TC18 | `semantic-error-06-division` | constant division by zero (and the variable case it misses) | S13 |
 | TC19 | `valid-03-item-discount` | per-item discount, flat discount | none |
 | TC20 | `semantic-error-07-discounts` | per-item and flat discount checks | S12, S11, S14, S14 |
@@ -332,6 +332,7 @@ BEGIN
     IF (SUBTOTAL) {
         TAX 6%;
     }
+    ADD fan QTY 0;
 END
 ```
 
@@ -342,6 +343,7 @@ Expected:
 [SEMANTIC ERROR] Line 4: Percentage must be between 0 and 100, found 120
 [SEMANTIC ERROR] Line 5: REPEAT count must be INT, found FLOAT
 [SEMANTIC ERROR] Line 8: Condition must be BOOL, found FLOAT
+[SEMANTIC ERROR] Line 11: QTY must be positive, found 0
 ```
 
 ### TC18 — `semantic-error-06-division.sb`
