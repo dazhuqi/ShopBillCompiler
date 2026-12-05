@@ -1,0 +1,43 @@
+# ShopBill compiler .gitignore
+
+# Build output: Bison/Flex generated sources, objects and the compiler binary
+build/
+
+# Generated files if someone runs flex/bison/gcc by hand outside build/
+lex.yy.c
+y.tab.c
+y.tab.h
+*.tab.c
+*.tab.h
+*.output
+*.o
+*.obj
+*.exe
+*.out
+a.out
+shop-bill-compiler
+
+# Test runner output (keep tests/cases/*.sb and *.expected)
+tests/**/*.actual
+tests/**/*.diff
+*.log
+
+# Report and video working files (only the final versions go to Moodle)
+*.tmp
+~$*
+
+# Local AI assistant settings
+.claude/
+.codex/
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
