@@ -26,10 +26,6 @@ tests/**/*.diff
 *.tmp
 ~$*
 
-# Local AI assistant settings
-.claude/
-.codex/
-
 # Editors and IDEs
 .vscode/
 .idea/

@@ -49,7 +49,7 @@ The lexer returns exactly these token names. They are declared with `%token` in 
 | `>` | `GT` | `{` `}` | `LBRACE` `RBRACE` |
 | `<=` | `LE` | | |
 
-Whitespace (`[ \t\r]+`) and comments (`"//".*`) are skipped. Newlines increment `yylineno`; use `%option yylineno`. The Makefile already passes `--noyywrap` to Flex, so `%option noyywrap` is optional.
+Whitespace (`[ \t\r]+`) and comments (`"//".*`) are skipped. Newlines increment `yylineno`; use `%option yylineno` (and `%option nounput noinput` is recommended to avoid unused-function warnings under `-Wall -Wextra`). The Makefile already passes `--noyywrap` to Flex, so `%option noyywrap` is optional.
 
 ## Lexical errors and recovery
 
@@ -59,9 +59,9 @@ Every lexical error is reported through `report_error(PHASE_LEXICAL, ...)`, coun
 | --- | --- | --- | --- |
 | L1 | any other single character, e.g. `@ # $ &` | `Invalid character '@'` | Skip the character; return nothing |
 | L2 | `[0-9]+\.[0-9]+(\.[0-9]+)+`, e.g. `6.90.5` | `Malformed number '6.90.5'` | Return `FLOAT_LIT` with `atof(yytext)` |
-| L3 | `\"[^\"\n]*` (no closing quote before the newline) | `Unterminated string literal` | Return `STRING_LIT` with the text so far |
-| L4 | `[0-9]+[A-Za-z_][A-Za-z0-9_]*`, e.g. `2for1` | `Invalid identifier '2for1' (cannot start with a digit)` | Return `ID` |
-| L5 | an identifier longer than 31 characters | `Identifier too long (max 31)` | Truncate to 31 and return `ID` |
+| L3 | `\"[^\"\n]*` (no closing quote before the newline) | `Unterminated string literal` | Set `yylval.sval` (`strdup` of text so far) and return `STRING_LIT` |
+| L4 | `[0-9]+[A-Za-z_][A-Za-z0-9_]*`, e.g. `2for1` | `Invalid identifier '2for1' (cannot start with a digit)` | Set `yylval.sval = strdup(yytext)` and return `ID` |
+| L5 | an identifier longer than 31 characters | `Identifier too long (max 31)` | Truncate to 31 chars, set `yylval.sval` (`strdup`), and return `ID` |
 
 ### Rule order in the `.l` file
 

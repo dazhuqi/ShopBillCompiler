@@ -45,9 +45,10 @@ typedef struct {
     double   value;      /* valid only when is_const == 1 */
 } ExprAttr;
 
-const char *type_name(DataType t);   /* "INT", "FLOAT", ... */
+const char *type_name(DataType t);   /* "INT", "FLOAT", ...; defined in src/errors.c */
 
 extern int yylineno;
+extern int opt_tokens;               /* 1 when -t is passed; defined in src/errors.c */
 #endif
 ```
 
@@ -128,7 +129,7 @@ ExprAttr sem_literal_float(double v);
 ExprAttr sem_literal_string(void);
 ExprAttr sem_subtotal(void);
 ExprAttr sem_id_ref(const char *name, int line);                 /* S1, S7 */
-ExprAttr sem_field(const char *item, int is_qty, int line);       /* S1, S6 */
+ExprAttr sem_field(const char *item, const char *field, int line); /* S1, S6, S16 */
 ExprAttr sem_arith(char op, ExprAttr a, ExprAttr b, int line);    /* + - * / ^  S4, S13 */
 ExprAttr sem_negate(ExprAttr a, int line);                        /* S4 */
 ExprAttr sem_relational(const char *op, ExprAttr a, ExprAttr b, int line); /* S4 */
@@ -147,13 +148,21 @@ void sem_repeat_count(ExprAttr c, int line);                     /* S15 */
 
 Example action: `expr: expr MUL expr { $$ = sem_arith('*', $1, $3, yylineno); }`
 
+Control-flow checks run in the header rules (`if_head`, `repeat_head`, `while_head`) so `yylineno` points to the header line before `block` is parsed:
+
+```c
+if_head:     K_IF LPAREN expr RPAREN { sem_condition($3, yylineno); } ;
+repeat_head: K_REPEAT expr K_TIMES   { sem_repeat_count($2, yylineno); } ;
+while_head:  K_WHILE LPAREN expr RPAREN { sem_condition($3, yylineno); } ;
+```
+
 The per-item discount form of `item_decl` calls `sem_declare_item(...)` first, then `sem_amount("DISCOUNT", $8, 1, yylineno)` for the discount, so `sem_declare_item` keeps its signature.
 
 ## Stubs
 
 | Stub | Made by | Used by | Contents |
 | --- | --- | --- | --- |
-| `stubs/tokens_only.y` | Member 2 | Member 1 | The `%token` lines from [02-tokens.md](02-tokens.md) and a one-line grammar. `bison -d` on it gives the lexer a `y.tab.h` before the real grammar exists. |
+| `stubs/tokens_only.y` | Member 2 | Member 1 | `%code requires { #include "common.h" }`, `%union`, the `%token` lines from [02-tokens.md](02-tokens.md), and a one-line grammar. `bison -d` on it gives the lexer a working `y.tab.h` before the real grammar exists. |
 | `stubs/semantic_stub.c` | Member 4 | Member 2 | Every function in `semantic.h`. Expression functions return `{T_INT, 0, 0}`; statement functions do nothing. |
 
 ## Build
@@ -177,6 +186,6 @@ build/shop-bill-compiler file.sb -s                            # also print the 
 Building a unit test by hand (example for Member 4):
 
 ```sh
-gcc -Wall -Isrc unit_tests/test_semantic.c src/semantic.c src/symtab.c src/errors.c -o build/test_semantic
+gcc -Wall -Isrc unit_tests/test_semantic.c src/semantic.c src/symtab.c src/errors.c -o build/test_semantic -lm
 ./build/test_semantic
 ```

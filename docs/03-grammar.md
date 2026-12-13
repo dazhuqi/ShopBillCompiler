@@ -1,8 +1,8 @@
 # 3. Context-free grammar
 
-The grammar has 17 non-terminals, and `program` is the start symbol. It must build with **0 shift/reduce and 0 reduce/reduce conflicts**. This grammar has been checked with Bison and has no conflicts; keep it that way.
+The grammar has 21 non-terminals, and `program` is the start symbol. It must build with **0 shift/reduce and 0 reduce/reduce conflicts**. This grammar has been checked with Bison and has no conflicts; keep it that way.
 
-There is no dangling-else ambiguity, because blocks always need braces. An inner `IF` closes with its own `}`, so an `ELSE` can only belong to one `IF`.
+There is no dangling-else ambiguity, because blocks always need braces. An inner `IF` closes with its own `}`, so an `ELSE` can only belong to one `IF`. The control-flow headers (`if_head`, `repeat_head`, `while_head`) and `opt_else` are factored out so condition/count semantic checks run immediately after the header with the header's `yylineno` (before parsing `block`) without introducing mid-rule conflicts.
 
 ```
 program       → K_BILL STRING_LIT K_BEGIN stmt_list K_END
@@ -33,10 +33,14 @@ print_stmt    → K_PRINT print_list SEMI
 print_list    → print_list COMMA expr
               | expr
 
-if_stmt       → K_IF LPAREN expr RPAREN block
-              | K_IF LPAREN expr RPAREN block K_ELSE block
-repeat_stmt   → K_REPEAT expr K_TIMES block
-while_stmt    → K_WHILE LPAREN expr RPAREN block
+if_stmt       → if_head block opt_else
+if_head       → K_IF LPAREN expr RPAREN
+opt_else      → K_ELSE block
+              | ε
+repeat_stmt   → repeat_head block
+repeat_head   → K_REPEAT expr K_TIMES
+while_stmt    → while_head block
+while_head    → K_WHILE LPAREN expr RPAREN
 block         → LBRACE stmt_list RBRACE
 
 expr          → expr K_OR expr   | expr K_AND expr  | K_NOT expr
@@ -49,7 +53,7 @@ expr          → expr K_OR expr   | expr K_AND expr  | K_NOT expr
               | MINUS expr       %prec UMINUS
               | LPAREN expr RPAREN
               | INT_LIT | FLOAT_LIT | STRING_LIT | ID
-              | ID DOT K_PRICE | ID DOT K_QTY
+              | ID DOT ID                       /* field checked as "price" or "qty" in semantic analysis */
               | K_SUBTOTAL
 ```
 

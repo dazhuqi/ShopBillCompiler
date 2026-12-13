@@ -34,7 +34,9 @@ The `-s` flag prints the table at the end of the run, as evidence for the report
 
 ## Constant folding
 
-If every operand of an expression is a constant, the result is computed and marked constant (`is_const = 1`). This is how `-89.00`, `120%` and `/ 0` are caught, while values held in variables are not.
+If every operand of an expression is a constant, the result is computed and marked constant (`is_const = 1`). For `INT / INT`, constant folding must truncate toward zero (e.g. `(double)((long long)a.value / (long long)b.value)`) so `ExprAttr.value` stays an integer. This is how `-89.00` and `120%` are caught, while values held in variables are not.
+
+For division by zero (**S13**), check the divisor alone (`b.is_const && b.value == 0`) regardless of whether the left operand is constant, so expressions like `SUBTOTAL / 0` are still caught.
 
 ## Cascade rule
 
@@ -67,10 +69,15 @@ Every member uses these exact strings so that the expected test outputs match. N
 | S13 | division by a constant zero | `Division by zero` |
 | S14 | a constant price, quantity (in `ITEM` or `ADD`) or flat `DISCOUNT` amount that is ≤ 0 | `PRICE must be positive, found -89` |
 | S15 | a `REPEAT` count that is not INT | `REPEAT count must be INT, found FLOAT` |
+| S16 | accessing a field other than `price` or `qty` on an item | `Unknown field 'weight' on item 'nuts'; expected 'price' or 'qty'` |
 
 The first word of S11 and S14 is the clause being checked. For S11 it is `PRICE`, `DISCOUNT` or `TAX`; a non-INT `QTY` is S10. For S14 it is `PRICE`, `QTY` or `DISCOUNT`.
 
 For unary minus, S4 has one operand and uses this form: `Invalid operand to '-': STRING (expected INT or FLOAT)`.
+
+For binary `AND` / `OR`, check the left operand first; if it is not BOOL (and not `T_ERROR`), report S5 and return `T_ERROR`; otherwise check the right operand.
+
+For item field access (`ID DOT ID`), check that the name is declared (S1), then that it is an item (S6), then that the field is `"price"` or `"qty"` (S16).
 
 ## Known limitations
 

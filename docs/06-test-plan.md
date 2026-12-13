@@ -26,15 +26,15 @@ For the syntax cases, Bison's exact wording after `Line N:` (the list of expecte
 | TC05 | `valid-02-comments` | comments, flat discount | none |
 | TC06 | `lexical-error-01-invalid-char` | invalid character | L1 |
 | TC07 | `lexical-error-02-bad-number` | malformed number | L2 |
-| TC08 | `lexical-error-03-bad-tokens` | invalid identifier, unterminated string | L4, L3, then 1 syntax error (cascade) |
+| TC08 | `lexical-error-03-bad-tokens` | invalid identifier, overlong identifier, unterminated string | L4, L5, L3, then 1 syntax error (cascade) |
 | TC09 | `missing-delimiter-01-semicolon` | missing `;` | 1 syntax |
 | TC10 | `missing-delimiter-02-brace` | missing `}` | 1 syntax |
 | TC11 | `missing-delimiter-03-paren` | missing `)` | 1 syntax |
 | TC12 | `syntax-error-01-multiple` | missing operand, missing `END`, multiple-error recovery | 2 syntax |
 | TC13 | `semantic-error-01-names` | undeclared and duplicate identifiers | S2, S1, S1 |
 | TC14 | `semantic-error-02-type-mismatch` | invalid assignments | S3 × 3 |
-| TC15 | `semantic-error-03-bad-operations` | incompatible operations, item used as a value | S4, S7, S4 |
-| TC16 | `semantic-error-04-item-rules` | item rules | S10, S6, S8, S6 |
+| TC15 | `semantic-error-03-bad-operations` | incompatible operations, item used as a value, non-BOOL logical op | S4, S7, S4, S5 |
+| TC16 | `semantic-error-04-item-rules` | item rules and unknown item field | S10, S6, S8, S6, S16 |
 | TC17 | `semantic-error-05-value-checks` | constant price, percentage, REPEAT count, condition, ADD quantity | S14, S12, S15, S9, S14 |
 | TC18 | `semantic-error-06-division` | constant division by zero (and the variable case it misses) | S13 |
 | TC19 | `valid-03-item-discount` | per-item discount, flat discount | none |
@@ -164,6 +164,7 @@ Expected: `[LEXICAL ERROR] Line 3: Malformed number '6.90.5'`. The lexer recover
 BILL "Bad Tokens"
 BEGIN
     VAR 2for1 : INT = 2;
+    VAR very_long_identifier_name_over_31_chars : INT = 1;
     PRINT "Total is , SUBTOTAL;
 END
 ```
@@ -171,8 +172,9 @@ END
 Expected:
 
 - `[LEXICAL ERROR] Line 3: Invalid identifier '2for1' (cannot start with a digit)`
-- `[LEXICAL ERROR] Line 4: Unterminated string literal`
-- `[SYNTAX ERROR] Line 5: ... unexpected K_END ...`. This is a cascade: the unterminated string swallowed the `;`. The report discusses it as a known limitation.
+- `[LEXICAL ERROR] Line 4: Identifier too long (max 31)`
+- `[LEXICAL ERROR] Line 5: Unterminated string literal`
+- `[SYNTAX ERROR] Line 6: ... unexpected K_END ...`. This is a cascade: the unterminated string swallowed the `;`. The report discusses it as a known limitation.
 
 ## Missing delimiters and syntax errors
 
@@ -284,6 +286,9 @@ BEGIN
     IF (note > 5) {
         DISCOUNT 5%;
     }
+    IF (1 AND cola.qty > 0) {
+        DISCOUNT 5%;
+    }
 END
 ```
 
@@ -293,9 +298,10 @@ Expected:
 [SEMANTIC ERROR] Line 5: Invalid operands to '*': STRING and INT
 [SEMANTIC ERROR] Line 6: Item 'cola' used as a value; use cola.price or cola.qty
 [SEMANTIC ERROR] Line 7: Invalid operands to '>': STRING and INT
+[SEMANTIC ERROR] Line 10: Invalid operand to 'AND': INT (expected BOOL)
 ```
 
-The cascade rule applies: the follow-on errors on `x`, `y` and the IF condition are not reported.
+The cascade rule applies: the follow-on errors on `x`, `y` and both IF conditions are not reported.
 
 ### TC16 — `semantic-error-04-item-rules.sb`
 
@@ -307,6 +313,7 @@ BEGIN
     ADD budget QTY 2;
     SET nuts = 3;
     VAR p : FLOAT = budget.price;
+    VAR w : FLOAT = nuts.weight;
 END
 ```
 
@@ -317,6 +324,7 @@ Expected:
 [SEMANTIC ERROR] Line 5: 'budget' is not an item
 [SEMANTIC ERROR] Line 6: Cannot assign to item 'nuts'; use ADD to change quantity
 [SEMANTIC ERROR] Line 7: 'budget' is not an item
+[SEMANTIC ERROR] Line 8: Unknown field 'weight' on item 'nuts'; expected 'price' or 'qty'
 ```
 
 ### TC17 — `semantic-error-05-value-checks.sb`
