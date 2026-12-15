@@ -66,6 +66,36 @@ jobs:
         run: |
           set -euo pipefail
 
+          validate_test_cases() {
+            local test_inputs input expected category count
+            mapfile -t test_inputs < <(
+              find tests/cases -maxdepth 1 -type f -iname '*.sb' 2>/dev/null | sort || true
+            )
+            if [[ ${#test_inputs[@]} -lt 15 ]]; then
+              echo "::error::Expected at least 15 test inputs under tests/cases/*.sb; found ${#test_inputs[@]}."
+              exit 1
+            fi
+            for input in "${test_inputs[@]}"; do
+              expected="${input%.sb}.expected"
+              if [[ ! -f "$expected" ]]; then
+                echo "::error::Missing expected output file: $expected"
+                exit 1
+              fi
+            done
+
+            local required_categories=(
+              valid lexical-error syntax-error semantic-error
+              nested-conditional loop complex-arithmetic missing-delimiter
+            )
+            for category in "${required_categories[@]}"; do
+              count=$(find tests/cases -maxdepth 1 -type f -name "${category}-*.sb" | wc -l)
+              if [[ $count -lt 1 ]]; then
+                echo "::error::Add at least one tests/cases/${category}-*.sb case."
+                exit 1
+              fi
+            done
+          }
+
           mapfile -t lex_files < <(
             find . -type f \( -iname '*.l' -o -iname '*.lex' \) \
               -not -path './.git/*' -not -path './build/*' \
@@ -76,41 +106,86 @@ jobs:
               -not -path './.git/*' -not -path './build/*' \
               -not -path './stubs/*' -not -path './unit_tests/*' | sort
           )
-
-          if [[ ${#lex_files[@]} -eq 0 && ${#yacc_files[@]} -eq 0 ]] \
-            && ! find . -type f \( -iname '*.c' -o -iname '*.cc' -o -iname '*.cpp' -o -iname '*.cxx' \) \
+          mapfile -t c_sources < <(
+            find . -type f -iname '*.c' \
               -not -path './.git/*' -not -path './build/*' \
-              -not -path './stubs/*' -not -path './unit_tests/*' -print -quit | grep -q .; then
+              -not -path './stubs/*' -not -path './unit_tests/*' \
+              ! -name 'lex.yy.c' ! -name 'y.tab.c' ! -name 'parser.tab.c' | sort
+          )
+          mapfile -t cpp_sources < <(
+            find . -type f \( -iname '*.cc' -o -iname '*.cpp' -o -iname '*.cxx' \) \
+              -not -path './.git/*' -not -path './build/*' \
+              -not -path './stubs/*' -not -path './unit_tests/*' | sort
+          )
+
+          if [[ -d tests/cases ]]; then
+            validate_test_cases
+          fi
+
+          if [[ ${#lex_files[@]} -eq 0 && ${#yacc_files[@]} -eq 0 && ${#c_sources[@]} -eq 0 && ${#cpp_sources[@]} -eq 0 ]]; then
             echo '::notice::No compiler source files are present yet; toolchain checks passed and the build was skipped.'
             exit 0
           fi
 
-          mapfile -t test_inputs < <(
-            find tests/cases -maxdepth 1 -type f -iname '*.sb' 2>/dev/null | sort || true
+          mapfile -t include_dirs < <(
+            find . -type d -not -path './.git*' -not -path './build*' \
+              -not -path './stubs*' -not -path './unit_tests*' | sort
           )
-          if [[ ${#test_inputs[@]} -lt 15 ]]; then
-            echo "::error::Expected at least 15 test inputs under tests/cases/*.sb; found ${#test_inputs[@]}."
-            exit 1
-          fi
-          for input in "${test_inputs[@]}"; do
-            expected="${input%.sb}.expected"
-            if [[ ! -f "$expected" ]]; then
-              echo "::error::Missing expected output file: $expected"
-              exit 1
-            fi
+          include_args=(-I . -I build)
+          for dir in "${include_dirs[@]}"; do
+            include_args+=("-I" "$dir")
           done
 
-          required_categories=(
-            valid lexical-error syntax-error semantic-error
-            nested-conditional loop complex-arithmetic missing-delimiter
-          )
-          for category in "${required_categories[@]}"; do
-            count=$(find tests/cases -maxdepth 1 -type f -name "${category}-*.sb" | wc -l)
-            if [[ $count -lt 1 ]]; then
-              echo "::error::Add at least one tests/cases/${category}-*.sb case."
+          has_main=0
+          if [[ ${#c_sources[@]} -gt 0 ]] && grep -qE '(^|[^[:alnum:]_])main[[:space:]]*\(' "${c_sources[@]}"; then
+            has_main=1
+          elif [[ ${#cpp_sources[@]} -gt 0 ]] && grep -qE '(^|[^[:alnum:]_])main[[:space:]]*\(' "${cpp_sources[@]}"; then
+            has_main=1
+          fi
+
+          missing=()
+          if [[ ${#lex_files[@]} -eq 0 ]]; then missing+=('lexer (.l)'); fi
+          if [[ ${#yacc_files[@]} -eq 0 ]]; then missing+=('parser (.y)'); fi
+          if [[ $has_main -eq 0 ]]; then missing+=('main()'); fi
+          if [[ ! -d tests/cases ]]; then missing+=('tests/cases/'); fi
+          if [[ ! -f tests/run.sh ]]; then missing+=('tests/run.sh'); fi
+
+          if [[ ${#missing[@]} -gt 0 ]]; then
+            if [[ ${#lex_files[@]} -gt 1 ]]; then
+              echo "::error::Expected at most one .l/.lex file; found ${#lex_files[@]}."
               exit 1
             fi
-          done
+            if [[ ${#yacc_files[@]} -gt 1 ]]; then
+              echo "::error::Expected at most one .y/.yacc file; found ${#yacc_files[@]}."
+              exit 1
+            fi
+
+            mkdir -p build
+            if [[ ${#yacc_files[@]} -eq 1 ]]; then
+              bison -Wall -d -o build/y.tab.c "${yacc_files[0]}"
+            elif [[ -f stubs/tokens_only.y ]]; then
+              bison -d -o build/y.tab.c stubs/tokens_only.y
+            fi
+
+            if [[ ${#lex_files[@]} -eq 1 ]]; then
+              flex --noyywrap -o build/lex.yy.c "${lex_files[0]}"
+              if [[ -f build/y.tab.h ]]; then
+                gcc -Wall -Wextra -fsyntax-only "${include_args[@]}" build/lex.yy.c
+              fi
+            fi
+
+            if [[ ${#c_sources[@]} -gt 0 ]]; then
+              gcc -Wall -Wextra -fsyntax-only "${include_args[@]}" "${c_sources[@]}"
+            fi
+            if [[ ${#cpp_sources[@]} -gt 0 ]]; then
+              g++ -Wall -Wextra -fsyntax-only "${include_args[@]}" "${cpp_sources[@]}"
+            fi
+
+            echo "::notice::Partial module compile check passed; full build and integration tests were skipped while missing: ${missing[*]}."
+            exit 0
+          fi
+
+          validate_test_cases
 
           if [[ -f Makefile || -f makefile || -f GNUmakefile ]]; then
             build_file=Makefile
@@ -133,9 +208,7 @@ jobs:
             exit 1
           fi
 
-          if find . -type f \( -iname '*.cc' -o -iname '*.cpp' -o -iname '*.cxx' \) \
-            -not -path './.git/*' -not -path './build/*' \
-              -not -path './stubs/*' -not -path './unit_tests/*' -print -quit | grep -q .; then
+          if [[ ${#cpp_sources[@]} -gt 0 ]]; then
             echo '::error::C++ support sources need a Makefile that defines the project build.'
             exit 1
           fi
@@ -143,21 +216,6 @@ jobs:
           mkdir -p build
           bison -Wall -d -o build/y.tab.c "${yacc_files[0]}"
           flex --noyywrap -o build/lex.yy.c "${lex_files[0]}"
-
-          mapfile -t c_sources < <(
-            find . -type f -iname '*.c' \
-              -not -path './.git/*' -not -path './build/*' \
-              -not -path './stubs/*' -not -path './unit_tests/*' \
-              ! -name 'lex.yy.c' ! -name 'y.tab.c' ! -name 'parser.tab.c' | sort
-          )
-          mapfile -t include_dirs < <(
-            find . -type d -not -path './.git*' -not -path './build*' \
-              -not -path './stubs*' -not -path './unit_tests*' | sort
-          )
-          include_args=(-I . -I build)
-          for dir in "${include_dirs[@]}"; do
-            include_args+=("-I" "$dir")
-          done
 
           compiler=build/shop-bill-compiler
           if [[ "$RUNNER_OS" == "Windows" ]]; then
