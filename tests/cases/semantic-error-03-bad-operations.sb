@@ -1,0 +1,13 @@
+BILL "Bad Operations"
+BEGIN
+    VAR note : STRING = "promo";
+    ITEM cola PRICE 2.80 QTY 6;
+    VAR x : FLOAT = note * 2;
+    VAR y : FLOAT = cola + 1;
+    IF (note > 5) {
+        DISCOUNT 5%;
+    }
+    IF (1 AND cola.qty > 0) {
+        DISCOUNT 5%;
+    }
+END

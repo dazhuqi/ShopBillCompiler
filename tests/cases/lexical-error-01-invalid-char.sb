@@ -1,0 +1,5 @@
+BILL "Bad Char"
+BEGIN
+    ITEM pen PRICE 1.50 QTY 3;
+    TAX 6% @;
+END

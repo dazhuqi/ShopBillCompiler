@@ -1,0 +1,8 @@
+[SEMANTIC ERROR] Line 4: Duplicate declaration of 'apple' (first declared at line 3)
+[SEMANTIC ERROR] Line 5: Undeclared identifier 'banana'
+[SEMANTIC ERROR] Line 6: Undeclared identifier 'discount_rate'
+----------------------------------------
+Lexical errors : 0
+Syntax errors  : 0
+Semantic errors: 3
+Result: COMPILATION FAILED

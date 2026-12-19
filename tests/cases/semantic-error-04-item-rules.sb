@@ -1,0 +1,9 @@
+BILL "Item Rules"
+BEGIN
+    VAR budget : FLOAT = 50.0;
+    ITEM nuts PRICE 12.90 QTY 1.5;
+    ADD budget QTY 2;
+    SET nuts = 3;
+    VAR p : FLOAT = budget.price;
+    VAR w : FLOAT = nuts.weight;
+END

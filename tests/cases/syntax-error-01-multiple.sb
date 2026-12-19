@@ -1,0 +1,4 @@
+BILL "Missing Operand"
+BEGIN
+    VAR total : FLOAT = 10.0 * ;
+    ITEM cake PRICE 25 QTY 1;
