@@ -1,0 +1,10 @@
+[SEMANTIC ERROR] Line 4: Quantity must be INT, found FLOAT
+[SEMANTIC ERROR] Line 5: 'budget' is not an item
+[SEMANTIC ERROR] Line 6: Cannot assign to item 'nuts'; use ADD to change quantity
+[SEMANTIC ERROR] Line 7: 'budget' is not an item
+[SEMANTIC ERROR] Line 8: Unknown field 'weight' on item 'nuts'; expected 'price' or 'qty'
+----------------------------------------
+Lexical errors : 0
+Syntax errors  : 0
+Semantic errors: 5
+Result: COMPILATION FAILED

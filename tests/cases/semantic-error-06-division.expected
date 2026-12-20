@@ -1,0 +1,6 @@
+[SEMANTIC ERROR] Line 5: Division by zero
+----------------------------------------
+Lexical errors : 0
+Syntax errors  : 0
+Semantic errors: 1
+Result: COMPILATION FAILED

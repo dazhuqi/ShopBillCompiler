@@ -47,7 +47,7 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: flex bison make mingw-w64-ucrt-x86_64-gcc
+          install: flex bison make diffutils mingw-w64-ucrt-x86_64-gcc
 
       - name: Install Ubuntu toolchain
         if: runner.os == 'Linux'

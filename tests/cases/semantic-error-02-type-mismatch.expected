@@ -1,0 +1,8 @@
+[SEMANTIC ERROR] Line 3: Type mismatch: cannot assign FLOAT to INT variable 'count'
+[SEMANTIC ERROR] Line 4: Type mismatch: cannot assign INT to STRING variable 'label'
+[SEMANTIC ERROR] Line 7: Type mismatch: cannot assign STRING to INT variable 'count'
+----------------------------------------
+Lexical errors : 0
+Syntax errors  : 0
+Semantic errors: 3
+Result: COMPILATION FAILED

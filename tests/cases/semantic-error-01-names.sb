@@ -1,0 +1,7 @@
+BILL "Names"
+BEGIN
+    ITEM apple PRICE 2.00 QTY 5;
+    VAR apple : INT = 3;
+    ADD banana QTY 2;
+    PRINT discount_rate;
+END

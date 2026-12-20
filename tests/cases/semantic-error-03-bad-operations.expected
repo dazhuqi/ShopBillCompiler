@@ -1,0 +1,9 @@
+[SEMANTIC ERROR] Line 5: Invalid operands to '*': STRING and INT
+[SEMANTIC ERROR] Line 6: Item 'cola' used as a value; use cola.price or cola.qty
+[SEMANTIC ERROR] Line 7: Invalid operands to '>': STRING and INT
+[SEMANTIC ERROR] Line 10: Invalid operand to 'AND': INT (expected BOOL)
+----------------------------------------
+Lexical errors : 0
+Syntax errors  : 0
+Semantic errors: 4
+Result: COMPILATION FAILED

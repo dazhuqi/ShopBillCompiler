@@ -1,0 +1,4 @@
+BILL "Bad Number"
+BEGIN
+    ITEM milk PRICE 6.90.5 QTY 2;
+END

@@ -1,0 +1,6 @@
+[LEXICAL ERROR] Line 3: Malformed number '6.90.5'
+----------------------------------------
+Lexical errors : 1
+Syntax errors  : 0
+Semantic errors: 0
+Result: COMPILATION FAILED

@@ -1,0 +1,9 @@
+[LEXICAL ERROR] Line 3: Invalid identifier '2for1' (cannot start with a digit)
+[LEXICAL ERROR] Line 4: Identifier too long (max 31)
+[LEXICAL ERROR] Line 5: Unterminated string literal
+[SYNTAX ERROR] Line 6: syntax error, unexpected K_END, expecting SEMI or COMMA
+----------------------------------------
+Lexical errors : 3
+Syntax errors  : 1
+Semantic errors: 0
+Result: COMPILATION FAILED
