@@ -107,7 +107,7 @@ void st_print(void) {
     printf("-------------------------------------------------------------\n");
 
     if (count == 0) {
-        printf("(empty)\n");
+        printf("(empty)\n\n");
         return;
     }
 
@@ -121,6 +121,7 @@ void st_print(void) {
                        type_name(cur->type), cur->decl_line, cur->initialised);
             }
         }
+        printf("\n");
         return;
     }
 
@@ -152,6 +153,7 @@ void st_print(void) {
                list[i]->initialised);
     }
 
+    printf("\n");
     free(list);
 }
 
