@@ -1,4 +1,4 @@
-[SYNTAX ERROR] Line 6: TODO
+[SYNTAX ERROR] Line 6: syntax error, unexpected K_END
 ----------------------------------------
 Lexical errors : 0
 Syntax errors  : 1

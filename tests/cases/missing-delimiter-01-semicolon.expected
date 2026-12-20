@@ -1,4 +1,4 @@
-[SYNTAX ERROR] Line 4: TODO
+[SYNTAX ERROR] Line 4: syntax error, unexpected K_TAX
 ----------------------------------------
 Lexical errors : 0
 Syntax errors  : 1
