@@ -1,0 +1,10 @@
+[SEMANTIC ERROR] Line 3: PRICE must be positive, found -89
+[SEMANTIC ERROR] Line 4: Percentage must be between 0 and 100, found 120
+[SEMANTIC ERROR] Line 5: REPEAT count must be INT, found FLOAT
+[SEMANTIC ERROR] Line 8: Condition must be BOOL, found FLOAT
+[SEMANTIC ERROR] Line 11: QTY must be positive, found 0
+----------------------------------------
+Lexical errors : 0
+Syntax errors  : 0
+Semantic errors: 5
+Result: COMPILATION FAILED

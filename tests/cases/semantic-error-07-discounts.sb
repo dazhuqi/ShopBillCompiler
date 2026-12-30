@@ -1,0 +1,7 @@
+BILL "Discount Checks"
+BEGIN
+    ITEM bag PRICE 89.00 QTY 1 DISCOUNT 150%;
+    ITEM hat PRICE 25.00 QTY 2 DISCOUNT "half"%;
+    DISCOUNT -5;
+    DISCOUNT 0;
+END

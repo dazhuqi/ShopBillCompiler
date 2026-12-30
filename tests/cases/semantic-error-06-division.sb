@@ -1,0 +1,7 @@
+BILL "Division"
+BEGIN
+    VAR people : INT = 0;
+    ITEM pizza PRICE 45.00 QTY 2;
+    VAR share : FLOAT = SUBTOTAL / 0;
+    VAR each : FLOAT = SUBTOTAL / people;
+END

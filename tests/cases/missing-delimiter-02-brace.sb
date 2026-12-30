@@ -1,0 +1,6 @@
+BILL "Missing Brace"
+BEGIN
+    ITEM jam PRICE 8.00 QTY 1;
+    IF (SUBTOTAL > 5) {
+        DISCOUNT 10%;
+END

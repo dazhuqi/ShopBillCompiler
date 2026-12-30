@@ -1,0 +1,8 @@
+BILL "Type Mismatch"
+BEGIN
+    VAR count : INT = 2.5;
+    VAR label : STRING = 100;
+    VAR rate : FLOAT = 7;
+    SET label = "Sale";
+    SET count = label;
+END

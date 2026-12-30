@@ -1,0 +1,7 @@
+BILL "Item Discount"
+BEGIN
+    ITEM shirt PRICE 39.90 QTY 2 DISCOUNT 20%;
+    ITEM socks PRICE 5.00 QTY 3;
+    DISCOUNT 10;
+    PRINT "Shirts: ", shirt.qty;
+END

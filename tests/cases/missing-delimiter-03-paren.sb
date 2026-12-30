@@ -1,0 +1,6 @@
+BILL "Missing Paren"
+BEGIN
+    ITEM tea PRICE 3.50 QTY 4;
+    VAR cost : FLOAT = (tea.price + 2 * tea.qty;
+    PRINT tea.price;
+END

@@ -1,0 +1,8 @@
+BILL "Arithmetic"
+BEGIN
+    VAR base : FLOAT = 12.50;
+    VAR n : INT = 4;
+    ITEM bread PRICE base * 2 - 1.5 / (n + 1) QTY n ^ 2 - 10;
+    VAR check : FLOAT = -(bread.price + 3) * bread.qty / 2;
+    PRINT check, 2 + 3 * 4 ^ 2;
+END

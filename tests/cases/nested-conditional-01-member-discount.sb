@@ -1,0 +1,15 @@
+BILL "Member Discount"
+BEGIN
+    VAR member : STRING = "Gold";
+    ITEM tv PRICE 1999.00 QTY 1;
+    IF (SUBTOTAL > 1000 AND member == "Gold") {
+        DISCOUNT 15%;
+    } ELSE {
+        IF (SUBTOTAL > 500) {
+            DISCOUNT 5%;
+        } ELSE {
+            DISCOUNT 0%;
+        }
+    }
+    TAX 6%;
+END

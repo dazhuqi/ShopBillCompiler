@@ -1,0 +1,12 @@
+BILL "Value Checks"
+BEGIN
+    ITEM fan PRICE -89.00 QTY 1;
+    DISCOUNT 120%;
+    REPEAT 2.5 TIMES {
+        ADD fan QTY 1;
+    }
+    IF (SUBTOTAL) {
+        TAX 6%;
+    }
+    ADD fan QTY 0;
+END

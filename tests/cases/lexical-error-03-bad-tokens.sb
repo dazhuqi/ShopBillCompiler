@@ -1,0 +1,6 @@
+BILL "Bad Tokens"
+BEGIN
+    VAR 2for1 : INT = 2;
+    VAR very_long_identifier_name_over_31_chars : INT = 1;
+    PRINT "Total is , SUBTOTAL;
+END

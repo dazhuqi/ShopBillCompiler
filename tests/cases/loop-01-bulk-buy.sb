@@ -1,0 +1,13 @@
+BILL "Bulk Buy"
+BEGIN
+    VAR i : INT = 0;
+    ITEM water PRICE 1.20 QTY 6;
+    REPEAT 3 TIMES {
+        ADD water QTY 6;
+    }
+    WHILE (i < 2 OR NOT (water.qty >= 24)) {
+        ADD water QTY 1;
+        SET i = i + 1;
+    }
+    PRINT "Bottles: ", water.qty;
+END

@@ -1,0 +1,9 @@
+[SEMANTIC ERROR] Line 3: Percentage must be between 0 and 100, found 150
+[SEMANTIC ERROR] Line 4: DISCOUNT must be numeric, found STRING
+[SEMANTIC ERROR] Line 5: DISCOUNT must be positive, found -5
+[SEMANTIC ERROR] Line 6: DISCOUNT must be positive, found 0
+----------------------------------------
+Lexical errors : 0
+Syntax errors  : 0
+Semantic errors: 4
+Result: COMPILATION FAILED

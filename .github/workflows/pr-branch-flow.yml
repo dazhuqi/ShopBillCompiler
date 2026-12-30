@@ -1,0 +1,27 @@
+name: PR Branch Flow
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  branch-flow:
+    name: Validate PR branch flow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR source and destination
+        env:
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ "$BASE_BRANCH" == "develop" && "$HEAD_BRANCH" != "develop" && "$HEAD_BRANCH" != "main" ]]; then
+            echo "Allowed PR: $HEAD_BRANCH -> develop"
+          elif [[ "$BASE_BRANCH" == "main" && "$HEAD_BRANCH" == "develop" ]]; then
+            echo "Allowed PR: develop -> main"
+          else
+            echo "Rejected PR branch flow: $HEAD_BRANCH -> $BASE_BRANCH" >&2
+            echo "Topic branches must target develop; only develop may target main." >&2
+            exit 1
+          fi

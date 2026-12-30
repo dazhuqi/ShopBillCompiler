@@ -1,0 +1,5 @@
+BILL "Missing Semicolon"
+BEGIN
+    ITEM soap PRICE 4.20 QTY 2
+    TAX 6%;
+END

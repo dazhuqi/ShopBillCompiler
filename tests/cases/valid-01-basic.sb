@@ -1,0 +1,7 @@
+BILL "Basic Groceries"
+BEGIN
+    ITEM rice PRICE 25.90 QTY 2;
+    ITEM eggs PRICE 0.50 QTY 30;
+    TAX 6%;
+    PRINT "Subtotal: ", SUBTOTAL;
+END

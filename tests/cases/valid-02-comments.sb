@@ -1,0 +1,7 @@
+// Flat discount voucher
+BILL "Voucher"
+BEGIN
+    ITEM shoes PRICE 159.90 QTY 1;   // one pair
+    DISCOUNT 20;                     // RM20 off
+    TAX 8%;
+END
